@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import { Pause, Play, RotateCcw, Trash2, Volume2, VolumeX } from 'lucide-react';
 import { useMeadowStore } from '../store/useMeadowStore';
 import { formatShortDate, toDateKey } from '../utils/date';
 
@@ -15,6 +15,7 @@ type PatternKey = keyof typeof PATTERNS;
 export const MindfulnessPage: React.FC = () => {
   const logs = useMeadowStore((s) => s.mindfulnessLogs);
   const recordSession = useMeadowStore((s) => s.recordMindfulnessSession);
+  const deleteSession = useMeadowStore((s) => s.deleteMindfulnessSession);
 
   const [patternKey, setPatternKey] = useState<PatternKey>('4-4-6');
   const [minutes, setMinutes] = useState(3);
@@ -291,9 +292,20 @@ export const MindfulnessPage: React.FC = () => {
                         Pattern {l.pattern} · {l.cycles} cycles
                       </div>
                     </div>
-                    <span className="rounded-full bg-[#DCECE7] text-[#356155] px-2.5 py-1 text-xs font-semibold tabular-nums">
-                      {Math.max(1, Math.round(l.durationSeconds / 60))}m
-                    </span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="rounded-full bg-[#DCECE7] text-[#356155] px-2.5 py-1 text-xs font-semibold tabular-nums">
+                        {Math.max(1, Math.round(l.durationSeconds / 60))}m
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => deleteSession(l.id)}
+                        title="Delete session"
+                        aria-label="Delete breathing session"
+                        className="h-7 w-7 rounded-full flex items-center justify-center text-[var(--text-muted)] hover:text-[#B24E4E] hover:bg-[#F9EAEA] transition-colors"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
                   </div>
                 ))
               )}

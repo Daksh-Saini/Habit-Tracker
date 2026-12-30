@@ -203,9 +203,9 @@ export const EventFormModal: React.FC<EventFormModalProps> = ({
                 deleteEvent(editingEvent.id);
                 onClose();
               }}
-              className="inline-flex items-center gap-1.5 text-sm text-[#B24E4E] hover:underline"
+              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium text-[#B24E4E] hover:bg-[#F9EAEA] transition-colors"
             >
-              <Trash2 size={14} /> Delete
+              <Trash2 size={14} /> Delete event
             </button>
           ) : (
             <span />

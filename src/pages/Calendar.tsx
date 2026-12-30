@@ -13,7 +13,7 @@ import {
   subMonths,
   subWeeks,
 } from 'date-fns';
-import { Check, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Plus, Trash2, X } from 'lucide-react';
 import { useMeadowStore } from '../store/useMeadowStore';
 import type { CalendarEvent } from '../types';
 import { formatTimeDisplay, getWeekDates, timeToMinutes, toDateKey } from '../utils/date';
@@ -37,6 +37,7 @@ export const CalendarPage: React.FC<CalendarPageProps> = ({
   const habitLogs = useMeadowStore((s) => s.habitLogs);
   const settings = useMeadowStore((s) => s.settings);
   const toggleEventComplete = useMeadowStore((s) => s.toggleEventComplete);
+  const deleteEvent = useMeadowStore((s) => s.deleteEvent);
 
   const [view, setView] = useState<CalView>('week');
   const [anchor, setAnchor] = useState(new Date());
@@ -421,6 +422,15 @@ export const CalendarPage: React.FC<CalendarPageProps> = ({
                       </div>
                     </button>
                     <span className="h-3 w-3 rounded-full shrink-0" style={{ backgroundColor: ev.color }} />
+                    <button
+                      type="button"
+                      onClick={() => deleteEvent(ev.id)}
+                      title={`Delete ${ev.title}`}
+                      aria-label={`Delete ${ev.title}`}
+                      className="h-7 w-7 rounded-full flex items-center justify-center text-[var(--text-muted)] hover:text-[#B24E4E] hover:bg-[#F9EAEA] transition-colors shrink-0"
+                    >
+                      <Trash2 size={14} />
+                    </button>
                   </div>
                 ))}
             </div>
@@ -456,18 +466,31 @@ export const CalendarPage: React.FC<CalendarPageProps> = ({
                 ) : (
                   <div className="flex flex-wrap gap-2">
                     {items.map((ev) => (
-                      <button
+                      <div
                         key={ev.id}
-                        type="button"
-                        onClick={() => onEditEvent(ev)}
-                        className="inline-flex items-center gap-2 rounded-full bg-[var(--bg-card-alt)] border border-[var(--border-soft)] px-3.5 py-1.5 text-xs hover:bg-[var(--bg-card-muted)]"
+                        className="inline-flex items-center gap-1 rounded-full bg-[var(--bg-card-alt)] border border-[var(--border-soft)] pl-3.5 pr-1.5 py-1 text-xs hover:bg-[var(--bg-card-muted)]"
                       >
-                        <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: ev.color }} />
-                        <span className="font-medium">{ev.title}</span>
-                        <span className="text-[var(--text-muted)] tabular-nums">
-                          {ev.allDay ? 'All day' : formatTimeDisplay(ev.startTime, settings.timeFormat)}
-                        </span>
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => onEditEvent(ev)}
+                          className="inline-flex items-center gap-2 py-0.5"
+                        >
+                          <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: ev.color }} />
+                          <span className="font-medium">{ev.title}</span>
+                          <span className="text-[var(--text-muted)] tabular-nums">
+                            {ev.allDay ? 'All day' : formatTimeDisplay(ev.startTime, settings.timeFormat)}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => deleteEvent(ev.id)}
+                          title={`Delete ${ev.title}`}
+                          aria-label={`Delete ${ev.title}`}
+                          className="h-5 w-5 rounded-full flex items-center justify-center text-[var(--text-muted)] hover:text-[#B24E4E] hover:bg-[#F9EAEA] transition-colors"
+                        >
+                          <X size={11} />
+                        </button>
+                      </div>
                     ))}
                   </div>
                 )}

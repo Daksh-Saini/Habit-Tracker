@@ -83,9 +83,11 @@ interface MeadowStore extends MeadowDataSnapshot {
 
   // Mindfulness
   recordMindfulnessSession: (session: Omit<MindfulnessSession, 'id'>) => void;
+  deleteMindfulnessSession: (id: string) => void;
 
   // Reflections
   setReflection: (dateKey: string, patch: Partial<DailyReflection>) => void;
+  clearReflection: (dateKey: string) => void;
 
   // Onboarding & Data Management
   completeOnboarding: (displayName: string) => void;
@@ -171,7 +173,7 @@ export const useMeadowStore = create<MeadowStore>((set, get) => {
       set((s) => ({ toasts: [...s.toasts.slice(-2), { ...toast, id }] }));
       window.setTimeout(() => {
         get().dismissToast(id);
-      }, 3200);
+      }, toast.onUndo ? 5500 : 3200);
     },
 
     dismissToast: (id) =>
@@ -198,10 +200,25 @@ export const useMeadowStore = create<MeadowStore>((set, get) => {
     },
 
     deleteHabit: (id) => {
-      const h = get().habits.find((item) => item.id === id);
+      const state = get();
+      const idx = state.habits.findIndex((item) => item.id === id);
+      if (idx === -1) return;
+      const removed = state.habits[idx];
       set((s) => ({ habits: s.habits.filter((item) => item.id !== id) }));
       persist();
-      if (h) get().pushToast({ text: `Removed “${h.name}”`, tone: 'walnut' });
+      get().pushToast({
+        text: `Deleted “${removed.name}”`,
+        tone: 'rose',
+        onUndo: () => {
+          set((s) => {
+            if (s.habits.some((h) => h.id === removed.id)) return s;
+            const next = [...s.habits];
+            next.splice(Math.min(idx, next.length), 0, removed);
+            return { habits: next };
+          });
+          persist();
+        },
+      });
     },
 
     toggleHabitComplete: (habitId, dateKey = toDateKey()) => {
@@ -412,8 +429,25 @@ export const useMeadowStore = create<MeadowStore>((set, get) => {
     },
 
     deleteTask: (id) => {
+      const state = get();
+      const idx = state.tasks.findIndex((t) => t.id === id);
+      if (idx === -1) return;
+      const removed = state.tasks[idx];
       set((s) => ({ tasks: s.tasks.filter((t) => t.id !== id) }));
       persist();
+      get().pushToast({
+        text: `Deleted “${removed.title}”`,
+        tone: 'rose',
+        onUndo: () => {
+          set((s) => {
+            if (s.tasks.some((t) => t.id === removed.id)) return s;
+            const next = [...s.tasks];
+            next.splice(Math.min(idx, next.length), 0, removed);
+            return { tasks: next };
+          });
+          persist();
+        },
+      });
     },
 
     toggleTaskComplete: (id) => {
@@ -467,9 +501,25 @@ export const useMeadowStore = create<MeadowStore>((set, get) => {
     },
 
     deleteEvent: (id) => {
+      const state = get();
+      const idx = state.events.findIndex((e) => e.id === id);
+      if (idx === -1) return;
+      const removed = state.events[idx];
       set((s) => ({ events: s.events.filter((e) => e.id !== id) }));
       persist();
-      get().pushToast({ text: 'Event removed', tone: 'walnut' });
+      get().pushToast({
+        text: `Deleted “${removed.title}”`,
+        tone: 'rose',
+        onUndo: () => {
+          set((s) => {
+            if (s.events.some((e) => e.id === removed.id)) return s;
+            const next = [...s.events];
+            next.splice(Math.min(idx, next.length), 0, removed);
+            return { events: next };
+          });
+          persist();
+        },
+      });
     },
 
     toggleEventComplete: (id) => {
@@ -493,9 +543,25 @@ export const useMeadowStore = create<MeadowStore>((set, get) => {
     },
 
     deleteGoal: (id) => {
+      const state = get();
+      const idx = state.goals.findIndex((g) => g.id === id);
+      if (idx === -1) return;
+      const removed = state.goals[idx];
       set((s) => ({ goals: s.goals.filter((g) => g.id !== id) }));
       persist();
-      get().pushToast({ text: 'Goal removed', tone: 'walnut' });
+      get().pushToast({
+        text: `Deleted “${removed.title}”`,
+        tone: 'rose',
+        onUndo: () => {
+          set((s) => {
+            if (s.goals.some((g) => g.id === removed.id)) return s;
+            const next = [...s.goals];
+            next.splice(Math.min(idx, next.length), 0, removed);
+            return { goals: next };
+          });
+          persist();
+        },
+      });
     },
 
     adjustGoalValue: (id, delta) => {
@@ -580,6 +646,11 @@ export const useMeadowStore = create<MeadowStore>((set, get) => {
     },
 
     deleteMilestone: (goalId, milestoneId) => {
+      const goal = get().goals.find((g) => g.id === goalId);
+      if (!goal) return;
+      const idx = goal.milestones.findIndex((m) => m.id === milestoneId);
+      if (idx === -1) return;
+      const removed = goal.milestones[idx];
       set((s) => ({
         goals: s.goals.map((g) =>
           g.id === goalId
@@ -588,6 +659,21 @@ export const useMeadowStore = create<MeadowStore>((set, get) => {
         ),
       }));
       persist();
+      get().pushToast({
+        text: `Removed “${removed.title}”`,
+        tone: 'rose',
+        onUndo: () => {
+          set((s) => ({
+            goals: s.goals.map((g) => {
+              if (g.id !== goalId || g.milestones.some((m) => m.id === removed.id)) return g;
+              const next = [...g.milestones];
+              next.splice(Math.min(idx, next.length), 0, removed);
+              return { ...g, milestones: next };
+            }),
+          }));
+          persist();
+        },
+      });
     },
 
     // Books
@@ -618,8 +704,25 @@ export const useMeadowStore = create<MeadowStore>((set, get) => {
     },
 
     deleteBook: (id) => {
+      const state = get();
+      const idx = state.books.findIndex((b) => b.id === id);
+      if (idx === -1) return;
+      const removed = state.books[idx];
       set((s) => ({ books: s.books.filter((b) => b.id !== id) }));
       persist();
+      get().pushToast({
+        text: `Removed “${removed.title}”`,
+        tone: 'rose',
+        onUndo: () => {
+          set((s) => {
+            if (s.books.some((b) => b.id === removed.id)) return s;
+            const next = [...s.books];
+            next.splice(Math.min(idx, next.length), 0, removed);
+            return { books: next };
+          });
+          persist();
+        },
+      });
     },
 
     // Mindfulness
@@ -652,6 +755,28 @@ export const useMeadowStore = create<MeadowStore>((set, get) => {
       get().pushToast({ text: 'Breathing session complete', xp: 15, tone: 'lavender' });
     },
 
+    deleteMindfulnessSession: (id) => {
+      const state = get();
+      const idx = state.mindfulnessLogs.findIndex((m) => m.id === id);
+      if (idx === -1) return;
+      const removed = state.mindfulnessLogs[idx];
+      set((s) => ({ mindfulnessLogs: s.mindfulnessLogs.filter((m) => m.id !== id) }));
+      persist();
+      get().pushToast({
+        text: 'Deleted breathing session',
+        tone: 'rose',
+        onUndo: () => {
+          set((s) => {
+            if (s.mindfulnessLogs.some((m) => m.id === removed.id)) return s;
+            const next = [...s.mindfulnessLogs];
+            next.splice(Math.min(idx, next.length), 0, removed);
+            return { mindfulnessLogs: next };
+          });
+          persist();
+        },
+      });
+    },
+
     // Reflections
     setReflection: (dateKey, patch) => {
       set((s) => {
@@ -671,6 +796,25 @@ export const useMeadowStore = create<MeadowStore>((set, get) => {
         };
       });
       persist();
+    },
+
+    clearReflection: (dateKey) => {
+      const prev = get().reflections[dateKey];
+      if (!prev) return;
+      set((s) => {
+        const next = { ...s.reflections };
+        delete next[dateKey];
+        return { reflections: next };
+      });
+      persist();
+      get().pushToast({
+        text: 'Cleared daily reflection',
+        tone: 'rose',
+        onUndo: () => {
+          set((s) => ({ reflections: { ...s.reflections, [dateKey]: prev } }));
+          persist();
+        },
+      });
     },
 
     // Onboarding & Settings

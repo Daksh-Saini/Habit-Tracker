@@ -1,11 +1,12 @@
 import React from 'react';
-import { Check, Plus } from 'lucide-react';
+import { Check, Plus, Trash2 } from 'lucide-react';
 import { useMeadowStore } from '../../store/useMeadowStore';
 import { toDateKey } from '../../utils/date';
 
 export const TopThreeWidget: React.FC = () => {
   const tasks = useMeadowStore((s) => s.tasks);
   const toggleTaskComplete = useMeadowStore((s) => s.toggleTaskComplete);
+  const deleteTask = useMeadowStore((s) => s.deleteTask);
   const setRoute = useMeadowStore((s) => s.setRoute);
 
   const todayKey = toDateKey();
@@ -58,39 +59,56 @@ export const TopThreeWidget: React.FC = () => {
           topThree.map((task, idx) => {
             const isHero = task.id === firstPendingId;
             return (
-              <button
+              <div
                 key={task.id}
-                type="button"
-                onClick={() => toggleTaskComplete(task.id)}
-                className={`group w-full rounded-[18px] px-4 py-4 flex items-center gap-3.5 text-left transition-all active:scale-[0.99] ${
+                className={`group w-full rounded-[18px] px-4 py-4 flex items-center gap-3 transition-all ${
                   isHero
                     ? 'bg-[var(--accent-walnut)] text-[#FCF9F4] shadow-[0_8px_20px_-8px_rgba(110,72,40,0.55)]'
                     : 'bg-[var(--bg-card-alt)] hover:bg-[var(--bg-card-muted)] text-[var(--text-primary)]'
                 }`}
               >
-                <div className="w-7 h-7 shrink-0 flex items-center justify-center">
-                  {task.completed ? (
-                    <span className="h-6 w-6 rounded-full bg-[var(--accent-walnut)] text-[#FCF9F4] flex items-center justify-center">
-                      <Check size={13} strokeWidth={2.7} />
-                    </span>
-                  ) : (
-                    <span
-                      className={`font-display text-[28px] leading-none tabular-nums ${
-                        isHero ? 'text-[#FBEBD7]' : 'text-[var(--text-secondary)]'
-                      }`}
-                    >
-                      {idx + 1}
-                    </span>
-                  )}
-                </div>
-                <span
-                  className={`text-[15px] font-medium leading-snug ${
-                    task.completed ? 'line-through text-[var(--text-muted)]' : ''
+                <button
+                  type="button"
+                  onClick={() => toggleTaskComplete(task.id)}
+                  className="flex-1 flex items-center gap-3.5 text-left min-w-0 active:scale-[0.99] transition-transform"
+                >
+                  <div className="w-7 h-7 shrink-0 flex items-center justify-center">
+                    {task.completed ? (
+                      <span className="h-6 w-6 rounded-full bg-[var(--accent-walnut)] text-[#FCF9F4] flex items-center justify-center">
+                        <Check size={13} strokeWidth={2.7} />
+                      </span>
+                    ) : (
+                      <span
+                        className={`font-display text-[28px] leading-none tabular-nums ${
+                          isHero ? 'text-[#FBEBD7]' : 'text-[var(--text-secondary)]'
+                        }`}
+                      >
+                        {idx + 1}
+                      </span>
+                    )}
+                  </div>
+                  <span
+                    className={`text-[15px] font-medium leading-snug truncate ${
+                      task.completed ? 'line-through text-[var(--text-muted)]' : ''
+                    }`}
+                  >
+                    {task.title}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => deleteTask(task.id)}
+                  title={`Delete ${task.title}`}
+                  aria-label={`Delete ${task.title}`}
+                  className={`h-7 w-7 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                    isHero
+                      ? 'text-white/65 hover:text-white hover:bg-white/15'
+                      : 'text-[var(--text-muted)]/75 hover:text-[#B24E4E] hover:bg-[#F9EAEA]'
                   }`}
                 >
-                  {task.title}
-                </span>
-              </button>
+                  <Trash2 size={13} />
+                </button>
+              </div>
             );
           })
         )}

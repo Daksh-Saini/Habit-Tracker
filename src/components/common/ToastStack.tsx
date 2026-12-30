@@ -39,6 +39,18 @@ export const ToastStack: React.FC = () => {
                 +{toast.xp} XP
               </span>
             ) : null}
+            {toast.onUndo ? (
+              <button
+                type="button"
+                onClick={() => {
+                  toast.onUndo?.();
+                  dismissToast(toast.id);
+                }}
+                className="ml-0.5 rounded-full bg-black/10 hover:bg-black/15 px-2.5 py-0.5 text-xs font-semibold transition-colors"
+              >
+                Undo
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={() => dismissToast(toast.id)}

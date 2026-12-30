@@ -166,9 +166,9 @@ export const BookFormModal: React.FC<BookFormModalProps> = ({
                 deleteBook(editingBook.id);
                 onClose();
               }}
-              className="inline-flex items-center gap-1.5 text-sm text-[#B24E4E] hover:underline"
+              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium text-[#B24E4E] hover:bg-[#F9EAEA] transition-colors"
             >
-              <Trash2 size={14} /> Remove
+              <Trash2 size={14} /> Delete book
             </button>
           ) : (
             <span />

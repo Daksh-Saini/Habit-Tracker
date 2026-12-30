@@ -29,6 +29,7 @@ export const PlannerPage: React.FC = () => {
   const toggleTaskTopThree = useMeadowStore((s) => s.toggleTaskTopThree);
   const deleteTask = useMeadowStore((s) => s.deleteTask);
   const setReflection = useMeadowStore((s) => s.setReflection);
+  const clearReflection = useMeadowStore((s) => s.clearReflection);
 
   const [dateKey, setDateKey] = useState(toDateKey());
   const [filter, setFilter] = useState<'all' | 'pending' | 'completed'>('all');
@@ -180,6 +181,19 @@ export const PlannerPage: React.FC = () => {
                       className="opacity-70 hover:opacity-100"
                     >
                       <Star size={14} className="fill-current" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteTask(t.id)}
+                      title={`Delete ${t.title}`}
+                      aria-label={`Delete ${t.title}`}
+                      className={`p-1 rounded-full transition-colors ${
+                        i === 0 && !t.completed
+                          ? 'opacity-75 hover:opacity-100 hover:bg-white/15'
+                          : 'text-[var(--text-muted)] hover:text-[#B24E4E] hover:bg-[#F9EAEA]'
+                      }`}
+                    >
+                      <Trash2 size={13} />
                     </button>
                   </div>
                 ))
@@ -348,7 +362,18 @@ export const PlannerPage: React.FC = () => {
           </section>
 
           <section className="meadow-card p-5 sm:p-6 space-y-4">
-            <h2 className="font-display text-[30px] leading-none">Daily reflection</h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-display text-[30px] leading-none">Daily reflection</h2>
+              {(refl.gratitude || refl.highlight || refl.notes) && (
+                <button
+                  type="button"
+                  onClick={() => clearReflection(dateKey)}
+                  className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-[var(--text-muted)] hover:text-[#B24E4E] hover:bg-[#F9EAEA] transition-colors"
+                >
+                  <Trash2 size={12} /> Clear
+                </button>
+              )}
+            </div>
             <div>
               <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                 Grateful for today

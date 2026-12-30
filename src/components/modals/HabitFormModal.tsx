@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Trash2 } from 'lucide-react';
 import { useMeadowStore } from '../../store/useMeadowStore';
 import type { FlowerVariant, Habit, HabitIconName, LifeCategory } from '../../types';
 import { CATEGORY_META } from '../../utils/calculations';
@@ -36,6 +37,7 @@ export const HabitFormModal: React.FC<HabitFormModalProps> = ({
 }) => {
   const addHabit = useMeadowStore((s) => s.addHabit);
   const updateHabit = useMeadowStore((s) => s.updateHabit);
+  const deleteHabit = useMeadowStore((s) => s.deleteHabit);
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -317,20 +319,36 @@ export const HabitFormModal: React.FC<HabitFormModalProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[var(--border-soft)]">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-full px-5 py-2.5 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-card-muted)]"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            className="rounded-full bg-[var(--accent-walnut)] hover:bg-[var(--accent-walnut-hover)] text-[#FCF9F4] px-6 py-2.5 text-sm font-medium shadow-sm transition-colors"
-          >
-            {editingHabit ? 'Save changes' : 'Plant habit'}
-          </button>
+        <div className="flex items-center justify-between gap-2.5 pt-3 border-t border-[var(--border-soft)]">
+          {editingHabit ? (
+            <button
+              type="button"
+              onClick={() => {
+                deleteHabit(editingHabit.id);
+                onClose();
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium text-[#B24E4E] hover:bg-[#F9EAEA] transition-colors"
+            >
+              <Trash2 size={14} /> Delete
+            </button>
+          ) : (
+            <span />
+          )}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-full px-5 py-2.5 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-card-muted)]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="rounded-full bg-[var(--accent-walnut)] hover:bg-[var(--accent-walnut-hover)] text-[#FCF9F4] px-6 py-2.5 text-sm font-medium shadow-sm transition-colors"
+            >
+              {editingHabit ? 'Save changes' : 'Plant habit'}
+            </button>
+          </div>
         </div>
       </form>
     </Modal>

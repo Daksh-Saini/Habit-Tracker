@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Plus } from 'lucide-react';
+import { Check, Plus, Trash2 } from 'lucide-react';
 import { ProgressRing } from '../components/common/ProgressRing';
 import { useMeadowStore } from '../store/useMeadowStore';
 import type { Book } from '../types';
@@ -17,6 +17,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
   const books = useMeadowStore((s) => s.books);
   const settings = useMeadowStore((s) => s.settings);
   const updateBook = useMeadowStore((s) => s.updateBook);
+  const deleteBook = useMeadowStore((s) => s.deleteBook);
   const [shelf, setShelf] = useState<'all' | 'reading' | 'finished' | 'want'>('all');
 
   const finishedCount = books.filter((b) => b.status === 'finished').length;
@@ -153,16 +154,28 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                   </button>
                 )}
               </div>
-              {b.status === 'reading' && (
+              <div className="flex flex-col gap-1.5 shrink-0 self-start">
+                {b.status === 'reading' && (
+                  <button
+                    type="button"
+                    title="Mark finished"
+                    aria-label={`Mark ${b.title} finished`}
+                    onClick={() => updateBook(b.id, { status: 'finished', currentPage: b.totalPages, finishedDate: toDateKey() })}
+                    className="h-8 w-8 rounded-full bg-[var(--bg-card-muted)] hover:bg-[#5B8065] hover:text-white flex items-center justify-center transition-colors"
+                  >
+                    <Check size={14} />
+                  </button>
+                )}
                 <button
                   type="button"
-                  title="Mark finished"
-                  onClick={() => updateBook(b.id, { status: 'finished', currentPage: b.totalPages, finishedDate: toDateKey() })}
-                  className="h-8 w-8 rounded-full bg-[var(--bg-card-muted)] hover:bg-[#5B8065] hover:text-white flex items-center justify-center shrink-0 self-start transition-colors"
+                  title="Delete book"
+                  aria-label={`Delete ${b.title}`}
+                  onClick={() => deleteBook(b.id)}
+                  className="h-8 w-8 rounded-full bg-[var(--bg-card-muted)]/70 text-[var(--text-muted)] hover:bg-[#F9EAEA] hover:text-[#B24E4E] flex items-center justify-center transition-colors"
                 >
-                  <Check size={14} />
+                  <Trash2 size={14} />
                 </button>
-              )}
+              </div>
             </div>
           );
         })}

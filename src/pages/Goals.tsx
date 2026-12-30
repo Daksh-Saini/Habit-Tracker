@@ -15,6 +15,7 @@ import {
   Star,
   Target,
   Trash2,
+  X,
 } from 'lucide-react';
 import { ProgressRing } from '../components/common/ProgressRing';
 import { useMeadowStore } from '../store/useMeadowStore';
@@ -48,6 +49,7 @@ export const GoalsPage: React.FC<GoalsPageProps> = ({
   const adjustGoalValue = useMeadowStore((s) => s.adjustGoalValue);
   const addMilestone = useMeadowStore((s) => s.addMilestone);
   const toggleMilestone = useMeadowStore((s) => s.toggleMilestone);
+  const deleteMilestone = useMeadowStore((s) => s.deleteMilestone);
   const deleteGoal = useMeadowStore((s) => s.deleteGoal);
 
   const [tab, setTab] = useState<'goals' | 'board'>('goals');
@@ -197,8 +199,8 @@ export const GoalsPage: React.FC<GoalsPageProps> = ({
                     </div>
                   </div>
 
-                  {/* Progress Ring + Menu */}
-                  <div className="flex items-start gap-1.5 shrink-0">
+                  {/* Progress Ring + Quick Delete + Menu */}
+                  <div className="flex items-start gap-1 shrink-0">
                     <ProgressRing
                       value={prog.pct}
                       size={58}
@@ -210,7 +212,16 @@ export const GoalsPage: React.FC<GoalsPageProps> = ({
                         {prog.pct}%
                       </span>
                     </ProgressRing>
-                    <div className="relative">
+                    <div className="flex flex-col items-center gap-0.5 relative">
+                      <button
+                        type="button"
+                        onClick={() => deleteGoal(goal.id)}
+                        title={`Delete ${goal.title}`}
+                        aria-label={`Delete ${goal.title}`}
+                        className="h-7 w-7 rounded-full flex items-center justify-center text-[var(--text-muted)] hover:text-[#B24E4E] hover:bg-[#F9EAEA] transition-colors"
+                      >
+                        <Trash2 size={14} />
+                      </button>
                       <button
                         type="button"
                         onClick={() => setMenuOpenId((id) => (id === goal.id ? null : goal.id))}
@@ -221,7 +232,7 @@ export const GoalsPage: React.FC<GoalsPageProps> = ({
                       </button>
                       {menuOpenId === goal.id && (
                         <div
-                          className="absolute right-0 top-8 z-20 w-36 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] shadow-[var(--shadow-float)] py-1.5 text-xs font-medium"
+                          className="absolute right-0 top-14 z-20 w-36 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] shadow-[var(--shadow-float)] py-1.5 text-xs font-medium"
                           onMouseLeave={() => setMenuOpenId(null)}
                         >
                           <button
@@ -254,32 +265,42 @@ export const GoalsPage: React.FC<GoalsPageProps> = ({
                 {goal.progressMode === 'milestones' ? (
                   <div className="space-y-2.5">
                     {goal.milestones.map((m) => (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() => toggleMilestone(goal.id, m.id)}
-                        className="w-full flex items-center gap-3 text-left group"
-                      >
-                        <span
-                          className="h-5 w-5 rounded-full border flex items-center justify-center shrink-0 transition-colors"
-                          style={{
-                            borderColor: m.completed ? goal.color : 'var(--border-medium)',
-                            backgroundColor: m.completed ? goal.color : 'transparent',
-                            color: '#FFFFFF',
-                          }}
+                      <div key={m.id} className="flex items-center gap-2 group">
+                        <button
+                          type="button"
+                          onClick={() => toggleMilestone(goal.id, m.id)}
+                          className="flex-1 flex items-center gap-3 text-left min-w-0"
                         >
-                          {m.completed && <Check size={12} strokeWidth={2.8} />}
-                        </span>
-                        <span
-                          className={`text-sm ${
-                            m.completed
-                              ? 'line-through text-[var(--text-muted)]'
-                              : 'text-[var(--text-primary)] group-hover:text-[var(--accent-walnut)]'
-                          }`}
+                          <span
+                            className="h-5 w-5 rounded-full border flex items-center justify-center shrink-0 transition-colors"
+                            style={{
+                              borderColor: m.completed ? goal.color : 'var(--border-medium)',
+                              backgroundColor: m.completed ? goal.color : 'transparent',
+                              color: '#FFFFFF',
+                            }}
+                          >
+                            {m.completed && <Check size={12} strokeWidth={2.8} />}
+                          </span>
+                          <span
+                            className={`text-sm truncate ${
+                              m.completed
+                                ? 'line-through text-[var(--text-muted)]'
+                                : 'text-[var(--text-primary)] group-hover:text-[var(--accent-walnut)]'
+                            }`}
+                          >
+                            {m.title}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => deleteMilestone(goal.id, m.id)}
+                          title={`Delete milestone “${m.title}”`}
+                          aria-label={`Delete milestone ${m.title}`}
+                          className="h-6 w-6 rounded-full flex items-center justify-center text-[var(--text-muted)]/75 hover:text-[#B24E4E] hover:bg-[#F9EAEA] transition-colors shrink-0"
                         >
-                          {m.title}
-                        </span>
-                      </button>
+                          <X size={13} />
+                        </button>
+                      </div>
                     ))}
                     <form
                       onSubmit={(e) => {
@@ -362,13 +383,27 @@ export const GoalsPage: React.FC<GoalsPageProps> = ({
               className="cursor-pointer rounded-[26px] border border-[var(--border-soft)] p-6 flex flex-col justify-between min-h-[210px] shadow-[var(--shadow-card)] hover:-translate-y-1 transition-transform"
               style={{ background: `linear-gradient(155deg, ${goal.color}24 0%, var(--bg-card) 85%)` }}
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] uppercase tracking-wider font-semibold" style={{ color: goal.color }}>
                   {CATEGORY_META[goal.lifeCategory].label}
                 </span>
-                <span className="text-xs font-semibold tabular-nums text-[var(--text-secondary)]">
-                  {prog.pct}%
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-semibold tabular-nums text-[var(--text-secondary)]">
+                    {prog.pct}%
+                  </span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      deleteGoal(goal.id);
+                    }}
+                    title={`Delete ${goal.title}`}
+                    aria-label={`Delete ${goal.title}`}
+                    className="h-6 w-6 rounded-full flex items-center justify-center text-[var(--text-muted)] hover:text-[#B24E4E] hover:bg-[#F9EAEA] transition-colors"
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </div>
               </div>
               <div className="my-4">
                 <h3 className="font-display text-3xl leading-tight">{goal.title}</h3>

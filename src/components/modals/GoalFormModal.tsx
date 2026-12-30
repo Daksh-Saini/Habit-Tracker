@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { addMonths, format } from 'date-fns';
+import { Trash2 } from 'lucide-react';
 import { useMeadowStore } from '../../store/useMeadowStore';
 import type { Goal, GoalCategory, LifeCategory } from '../../types';
 import { CATEGORY_META } from '../../utils/calculations';
@@ -21,6 +22,7 @@ export const GoalFormModal: React.FC<GoalFormModalProps> = ({
 }) => {
   const addGoal = useMeadowStore((s) => s.addGoal);
   const updateGoal = useMeadowStore((s) => s.updateGoal);
+  const deleteGoal = useMeadowStore((s) => s.deleteGoal);
 
   const [title, setTitle] = useState('');
   const [subtitle, setSubtitle] = useState('');
@@ -234,20 +236,36 @@ export const GoalFormModal: React.FC<GoalFormModalProps> = ({
           </div>
         </div>
 
-        <div className="flex justify-end gap-2 pt-3 border-t border-[var(--border-soft)]">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-full px-5 py-2 text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-card-muted)]"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            className="rounded-full bg-[var(--accent-walnut)] hover:bg-[var(--accent-walnut-hover)] text-[#FCF9F4] px-6 py-2 text-sm font-medium"
-          >
-            {editingGoal ? 'Save goal' : 'Create goal'}
-          </button>
+        <div className="flex items-center justify-between gap-2 pt-3 border-t border-[var(--border-soft)]">
+          {editingGoal ? (
+            <button
+              type="button"
+              onClick={() => {
+                deleteGoal(editingGoal.id);
+                onClose();
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium text-[#B24E4E] hover:bg-[#F9EAEA] transition-colors"
+            >
+              <Trash2 size={14} /> Delete
+            </button>
+          ) : (
+            <span />
+          )}
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-full px-5 py-2 text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-card-muted)]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="rounded-full bg-[var(--accent-walnut)] hover:bg-[var(--accent-walnut-hover)] text-[#FCF9F4] px-6 py-2 text-sm font-medium"
+            >
+              {editingGoal ? 'Save goal' : 'Create goal'}
+            </button>
+          </div>
         </div>
       </form>
     </Modal>

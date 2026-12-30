@@ -246,6 +246,7 @@ export interface ToastMessage {
   subtext?: string;
   tone?: 'sage' | 'walnut' | 'water' | 'lavender' | 'rose';
   xp?: number;
+  onUndo?: () => void;
 }
 
 export interface MeadowDataSnapshot {

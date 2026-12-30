@@ -68,7 +68,7 @@ export const HabitCardTile: React.FC<HabitCardTileProps> = ({
       layout
       whileHover={{ y: -2 }}
       transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-      className="group relative rounded-[22px] border border-[var(--border-soft)] overflow-hidden p-4 min-h-[132px] flex flex-col justify-between transition-shadow hover:shadow-[0_10px_24px_-12px_rgba(92,71,48,0.18)]"
+      className="group relative rounded-[22px] border border-[var(--border-soft)] overflow-hidden p-3.5 min-h-[132px] flex flex-col justify-between transition-shadow hover:shadow-[0_10px_24px_-12px_rgba(92,71,48,0.18)]"
       style={{
         backgroundColor: completed ? habit.tintBg : '#FBF7F1',
       }}
@@ -107,7 +107,7 @@ export const HabitCardTile: React.FC<HabitCardTileProps> = ({
 
       {/* Top Row: Ring / Check + Streak + Quick Action / Menu */}
       <div className="relative z-10 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 min-w-0">
           <button
             type="button"
             onClick={handleToggleWithPop}
@@ -146,14 +146,23 @@ export const HabitCardTile: React.FC<HabitCardTileProps> = ({
           )}
         </div>
 
-        <div className="relative flex items-center gap-1">
+        <div className="relative flex items-center gap-0.5 shrink-0">
+          <button
+            type="button"
+            onClick={onDelete}
+            title={`Delete ${habit.name}`}
+            aria-label={`Delete ${habit.name}`}
+            className="h-6 w-6 rounded-full flex items-center justify-center text-[#7E7467]/75 hover:text-[#B24E4E] hover:bg-[#F9EAEA] transition-all shrink-0"
+          >
+            <Trash2 size={12.5} />
+          </button>
           <button
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
             aria-label={`Options for ${habit.name}`}
-            className="h-7 w-7 rounded-full flex items-center justify-center text-[#6F665A] opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-black/5 transition-all"
+            className="h-6 w-5 rounded-full flex items-center justify-center text-[#6F665A]/80 hover:text-[#2E302B] hover:bg-black/5 transition-all shrink-0"
           >
-            <MoreHorizontal size={15} />
+            <MoreHorizontal size={14} />
           </button>
           {!completed && (
             <button
@@ -161,9 +170,9 @@ export const HabitCardTile: React.FC<HabitCardTileProps> = ({
               onClick={habit.targetType === 'check' ? handleToggleWithPop : onIncrement}
               title={habit.targetType === 'check' ? 'Complete habit' : `Add ${habit.stepValue} ${habit.unit}`}
               aria-label={habit.targetType === 'check' ? `Complete ${habit.name}` : `Increment ${habit.name}`}
-              className="h-7 w-7 rounded-full flex items-center justify-center bg-black/[0.06] hover:bg-black/[0.12] text-[#4E453A] transition-colors active:scale-90"
+              className="h-6 w-6 rounded-full flex items-center justify-center bg-black/[0.06] hover:bg-black/[0.12] text-[#4E453A] transition-colors active:scale-90 shrink-0"
             >
-              {habit.targetType === 'check' ? <Play size={11} className="ml-0.5 fill-current" /> : <Plus size={13} />}
+              {habit.targetType === 'check' ? <Play size={10} className="ml-0.5 fill-current" /> : <Plus size={12} />}
             </button>
           )}
 
