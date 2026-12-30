@@ -2,6 +2,8 @@
 
 > *Grow a better version of yourself, one day at a time.*
 
+**Live Demo:** https://daksh-saini.github.io/Habit-Tracker/
+
 A calm, botanical-inspired Personal Life OS built with React, TypeScript, Vite, Tailwind CSS, Framer Motion, Recharts, and Zustand. All data is stored locally in the browser (`localStorage`), with JSON export/import and a first-launch welcome flow.
 
 ## Features
