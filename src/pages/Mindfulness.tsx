@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Pause, Play, RotateCcw, Trash2, Volume2, VolumeX } from 'lucide-react';
+import { MoreHorizontal, Pause, Play, RotateCcw, Trash2, Volume2, VolumeX } from 'lucide-react';
 import { useMeadowStore } from '../store/useMeadowStore';
 import { formatShortDate, toDateKey } from '../utils/date';
 
@@ -16,6 +16,7 @@ export const MindfulnessPage: React.FC = () => {
   const logs = useMeadowStore((s) => s.mindfulnessLogs);
   const recordSession = useMeadowStore((s) => s.recordMindfulnessSession);
   const deleteSession = useMeadowStore((s) => s.deleteMindfulnessSession);
+  const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
 
   const [patternKey, setPatternKey] = useState<PatternKey>('4-4-6');
   const [minutes, setMinutes] = useState(3);
@@ -284,7 +285,7 @@ export const MindfulnessPage: React.FC = () => {
                 logs.map((l) => (
                   <div
                     key={l.id}
-                    className="rounded-2xl bg-[var(--bg-card-alt)] border border-[var(--border-soft)] p-3.5 flex items-center justify-between"
+                    className="group relative rounded-2xl bg-[var(--bg-card-alt)] border border-[var(--border-soft)] p-3.5 flex items-center justify-between gap-2"
                   >
                     <div>
                       <div className="text-sm font-medium">{formatShortDate(l.date)}</div>
@@ -292,19 +293,37 @@ export const MindfulnessPage: React.FC = () => {
                         Pattern {l.pattern} · {l.cycles} cycles
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-1.5">
                       <span className="rounded-full bg-[#DCECE7] text-[#356155] px-2.5 py-1 text-xs font-semibold tabular-nums">
                         {Math.max(1, Math.round(l.durationSeconds / 60))}m
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => deleteSession(l.id)}
-                        title="Delete session"
-                        aria-label="Delete breathing session"
-                        className="h-7 w-7 rounded-full flex items-center justify-center text-[var(--text-muted)] hover:text-[#B24E4E] hover:bg-[#F9EAEA] transition-colors"
-                      >
-                        <Trash2 size={13} />
-                      </button>
+                      <div className="relative">
+                        <button
+                          type="button"
+                          onClick={() => setMenuOpenId((id) => (id === l.id ? null : l.id))}
+                          aria-label="Session options"
+                          className="h-7 w-7 rounded-full flex items-center justify-center text-[var(--text-muted)] opacity-55 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 hover:bg-black/5 transition-all"
+                        >
+                          <MoreHorizontal size={14} />
+                        </button>
+                        {menuOpenId === l.id && (
+                          <div
+                            className="absolute right-0 top-8 z-20 w-36 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] shadow-[var(--shadow-float)] py-1.5 text-xs font-medium"
+                            onMouseLeave={() => setMenuOpenId(null)}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setMenuOpenId(null);
+                                deleteSession(l.id);
+                              }}
+                              className="w-full px-3 py-1.5 flex items-center gap-2 text-[#B24E4E] hover:bg-[#F9EAEA]"
+                            >
+                              <Trash2 size={13} /> Remove log
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
                 ))

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Plus, Trash2 } from 'lucide-react';
+import { Check, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react';
 import { ProgressRing } from '../components/common/ProgressRing';
 import { useMeadowStore } from '../store/useMeadowStore';
 import type { Book } from '../types';
@@ -19,6 +19,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
   const updateBook = useMeadowStore((s) => s.updateBook);
   const deleteBook = useMeadowStore((s) => s.deleteBook);
   const [shelf, setShelf] = useState<'all' | 'reading' | 'finished' | 'want'>('all');
+  const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
 
   const finishedCount = books.filter((b) => b.status === 'finished').length;
   const reading = books.filter((b) => b.status === 'reading');
@@ -100,7 +101,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
         {filtered.map((b) => {
           const pct = Math.min(100, Math.round((b.currentPage / Math.max(1, b.totalPages)) * 100));
           return (
-            <div key={b.id} className="meadow-card p-5 flex gap-4">
+            <div key={b.id} className="group meadow-card p-5 flex gap-4 relative">
               <button
                 type="button"
                 onClick={() => onEditBook(b)}
@@ -112,7 +113,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                 </span>
               </button>
               <div className="flex-1 min-w-0 flex flex-col justify-between">
-                <div>
+                <div className="pr-8">
                   <button
                     type="button"
                     onClick={() => onEditBook(b)}
@@ -154,27 +155,54 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({
                   </button>
                 )}
               </div>
-              <div className="flex flex-col gap-1.5 shrink-0 self-start">
+              <div className="flex items-start gap-1 shrink-0 self-start">
                 {b.status === 'reading' && (
                   <button
                     type="button"
                     title="Mark finished"
-                    aria-label={`Mark ${b.title} finished`}
                     onClick={() => updateBook(b.id, { status: 'finished', currentPage: b.totalPages, finishedDate: toDateKey() })}
                     className="h-8 w-8 rounded-full bg-[var(--bg-card-muted)] hover:bg-[#5B8065] hover:text-white flex items-center justify-center transition-colors"
                   >
                     <Check size={14} />
                   </button>
                 )}
-                <button
-                  type="button"
-                  title="Delete book"
-                  aria-label={`Delete ${b.title}`}
-                  onClick={() => deleteBook(b.id)}
-                  className="h-8 w-8 rounded-full bg-[var(--bg-card-muted)]/70 text-[var(--text-muted)] hover:bg-[#F9EAEA] hover:text-[#B24E4E] flex items-center justify-center transition-colors"
-                >
-                  <Trash2 size={14} />
-                </button>
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setMenuOpenId((id) => (id === b.id ? null : b.id))}
+                    aria-label={`Options for ${b.title}`}
+                    className="h-8 w-8 rounded-full flex items-center justify-center text-[var(--text-muted)] opacity-55 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 hover:bg-[var(--bg-card-muted)] transition-all"
+                  >
+                    <MoreHorizontal size={16} />
+                  </button>
+                  {menuOpenId === b.id && (
+                    <div
+                      className="absolute right-0 top-9 z-20 w-36 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] shadow-[var(--shadow-float)] py-1.5 text-xs font-medium"
+                      onMouseLeave={() => setMenuOpenId(null)}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenuOpenId(null);
+                          onEditBook(b);
+                        }}
+                        className="w-full px-3 py-1.5 flex items-center gap-2 hover:bg-[var(--bg-card-muted)]"
+                      >
+                        <Pencil size={13} /> Edit book
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenuOpenId(null);
+                          deleteBook(b.id);
+                        }}
+                        className="w-full px-3 py-1.5 flex items-center gap-2 text-[#B24E4E] hover:bg-[#F9EAEA]"
+                      >
+                        <Trash2 size={13} /> Remove
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           );

@@ -319,7 +319,7 @@ export const HabitFormModal: React.FC<HabitFormModalProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-2.5 pt-3 border-t border-[var(--border-soft)]">
+        <div className="flex items-center justify-between pt-3 border-t border-[var(--border-soft)]">
           {editingHabit ? (
             <button
               type="button"
@@ -327,14 +327,14 @@ export const HabitFormModal: React.FC<HabitFormModalProps> = ({
                 deleteHabit(editingHabit.id);
                 onClose();
               }}
-              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium text-[#B24E4E] hover:bg-[#F9EAEA] transition-colors"
+              className="inline-flex items-center gap-1.5 text-sm text-[#B24E4E] hover:underline"
             >
               <Trash2 size={14} /> Delete
             </button>
           ) : (
             <span />
           )}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={onClose}

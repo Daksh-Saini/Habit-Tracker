@@ -68,46 +68,51 @@ export const HabitCardTile: React.FC<HabitCardTileProps> = ({
       layout
       whileHover={{ y: -2 }}
       transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-      className="group relative rounded-[22px] border border-[var(--border-soft)] overflow-hidden p-3.5 min-h-[132px] flex flex-col justify-between transition-shadow hover:shadow-[0_10px_24px_-12px_rgba(92,71,48,0.18)]"
+      className={`group relative rounded-[22px] border border-[var(--border-soft)] p-4 min-h-[132px] flex flex-col justify-between transition-shadow hover:shadow-[0_10px_24px_-12px_rgba(92,71,48,0.18)] ${
+        menuOpen ? 'z-40' : ''
+      }`}
       style={{
         backgroundColor: completed ? habit.tintBg : '#FBF7F1',
       }}
     >
-      {/* Watercolor background wash when completed */}
-      {completed && (
-        <div
-          className="absolute inset-0 pointer-events-none opacity-65"
-          style={{
-            background: `linear-gradient(155deg, ${habit.tintBg} 20%, ${habit.waveColor} 115%)`,
-          }}
-        />
-      )}
+      {/* Clipped background layers so dropdown menus never get clipped */}
+      <div className="absolute inset-0 rounded-[22px] overflow-hidden pointer-events-none">
+        {/* Watercolor background wash when completed */}
+        {completed && (
+          <div
+            className="absolute inset-0 opacity-65"
+            style={{
+              background: `linear-gradient(155deg, ${habit.tintBg} 20%, ${habit.waveColor} 115%)`,
+            }}
+          />
+        )}
 
-      {/* Animated partial-progress wave fill */}
-      {isWave && (
-        <div
-          className="absolute left-0 right-0 bottom-0 pointer-events-none transition-all duration-700 ease-out overflow-hidden"
-          style={{ height: `${Math.max(24, Math.min(82, pct * 0.78 + 14))}%` }}
-        >
-          <svg
-            viewBox="0 0 400 32"
-            preserveAspectRatio="none"
-            className="w-[200%] h-4 -mb-px animate-wave-slide"
-            aria-hidden="true"
+        {/* Animated partial-progress wave fill */}
+        {isWave && (
+          <div
+            className="absolute left-0 right-0 bottom-0 transition-all duration-700 ease-out overflow-hidden"
+            style={{ height: `${Math.max(24, Math.min(82, pct * 0.78 + 14))}%` }}
           >
-            <path
-              d="M0 14 Q50 4 100 14 T200 14 T300 14 T400 14 L400 32 L0 32 Z"
-              fill={habit.waveColor}
-              fillOpacity={0.78}
-            />
-          </svg>
-          <div className="h-full w-full" style={{ backgroundColor: habit.waveColor, opacity: 0.78 }} />
-        </div>
-      )}
+            <svg
+              viewBox="0 0 400 32"
+              preserveAspectRatio="none"
+              className="w-[200%] h-4 -mb-px animate-wave-slide"
+              aria-hidden="true"
+            >
+              <path
+                d="M0 14 Q50 4 100 14 T200 14 T300 14 T400 14 L400 32 L0 32 Z"
+                fill={habit.waveColor}
+                fillOpacity={0.78}
+              />
+            </svg>
+            <div className="h-full w-full" style={{ backgroundColor: habit.waveColor, opacity: 0.78 }} />
+          </div>
+        )}
+      </div>
 
       {/* Top Row: Ring / Check + Streak + Quick Action / Menu */}
-      <div className="relative z-10 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 min-w-0">
+      <div className={`relative flex items-center justify-between gap-2 ${menuOpen ? 'z-30' : 'z-10'}`}>
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={handleToggleWithPop}
@@ -146,23 +151,14 @@ export const HabitCardTile: React.FC<HabitCardTileProps> = ({
           )}
         </div>
 
-        <div className="relative flex items-center gap-0.5 shrink-0">
-          <button
-            type="button"
-            onClick={onDelete}
-            title={`Delete ${habit.name}`}
-            aria-label={`Delete ${habit.name}`}
-            className="h-6 w-6 rounded-full flex items-center justify-center text-[#7E7467]/75 hover:text-[#B24E4E] hover:bg-[#F9EAEA] transition-all shrink-0"
-          >
-            <Trash2 size={12.5} />
-          </button>
+        <div className="relative flex items-center gap-1">
           <button
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
             aria-label={`Options for ${habit.name}`}
-            className="h-6 w-5 rounded-full flex items-center justify-center text-[#6F665A]/80 hover:text-[#2E302B] hover:bg-black/5 transition-all shrink-0"
+            className="h-7 w-7 rounded-full flex items-center justify-center text-[#6F665A] opacity-55 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 hover:bg-black/5 transition-all"
           >
-            <MoreHorizontal size={14} />
+            <MoreHorizontal size={15} />
           </button>
           {!completed && (
             <button
@@ -170,9 +166,9 @@ export const HabitCardTile: React.FC<HabitCardTileProps> = ({
               onClick={habit.targetType === 'check' ? handleToggleWithPop : onIncrement}
               title={habit.targetType === 'check' ? 'Complete habit' : `Add ${habit.stepValue} ${habit.unit}`}
               aria-label={habit.targetType === 'check' ? `Complete ${habit.name}` : `Increment ${habit.name}`}
-              className="h-6 w-6 rounded-full flex items-center justify-center bg-black/[0.06] hover:bg-black/[0.12] text-[#4E453A] transition-colors active:scale-90 shrink-0"
+              className="h-7 w-7 rounded-full flex items-center justify-center bg-black/[0.06] hover:bg-black/[0.12] text-[#4E453A] transition-colors active:scale-90"
             >
-              {habit.targetType === 'check' ? <Play size={10} className="ml-0.5 fill-current" /> : <Plus size={12} />}
+              {habit.targetType === 'check' ? <Play size={11} className="ml-0.5 fill-current" /> : <Plus size={13} />}
             </button>
           )}
 

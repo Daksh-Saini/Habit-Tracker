@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { addMonths, format } from 'date-fns';
-import { Trash2 } from 'lucide-react';
+import { Trash2, X } from 'lucide-react';
 import { useMeadowStore } from '../../store/useMeadowStore';
 import type { Goal, GoalCategory, LifeCategory } from '../../types';
 import { CATEGORY_META } from '../../utils/calculations';
@@ -23,6 +23,10 @@ export const GoalFormModal: React.FC<GoalFormModalProps> = ({
   const addGoal = useMeadowStore((s) => s.addGoal);
   const updateGoal = useMeadowStore((s) => s.updateGoal);
   const deleteGoal = useMeadowStore((s) => s.deleteGoal);
+  const deleteMilestone = useMeadowStore((s) => s.deleteMilestone);
+  const liveEditingGoal = useMeadowStore((s) =>
+    editingGoal ? s.goals.find((g) => g.id === editingGoal.id) ?? editingGoal : null
+  );
 
   const [title, setTitle] = useState('');
   const [subtitle, setSubtitle] = useState('');
@@ -99,7 +103,7 @@ export const GoalFormModal: React.FC<GoalFormModalProps> = ({
 
   return (
     <Modal open={open} onClose={onClose} title={editingGoal ? 'Edit goal' : 'Set a new goal'}>
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-3">
         <div>
           <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Goal title</label>
           <input
@@ -219,6 +223,34 @@ export const GoalFormModal: React.FC<GoalFormModalProps> = ({
           </div>
         )}
 
+        {liveEditingGoal && liveEditingGoal.progressMode === 'milestones' && liveEditingGoal.milestones.length > 0 && (
+          <div>
+            <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-2">
+              Manage milestones
+            </label>
+            <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
+              {liveEditingGoal.milestones.map((m) => (
+                <div
+                  key={m.id}
+                  className="flex items-center justify-between gap-2 rounded-xl bg-[var(--bg-card-alt)] px-3 py-1.5 text-xs"
+                >
+                  <span className={m.completed ? 'line-through text-[var(--text-muted)]' : ''}>
+                    {m.title}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => deleteMilestone(liveEditingGoal.id, m.id)}
+                    aria-label={`Remove milestone ${m.title}`}
+                    className="text-[var(--text-muted)] hover:text-[#B24E4E]"
+                  >
+                    <X size={13} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div>
           <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-2">Accent color</label>
           <div className="flex gap-2">
@@ -236,7 +268,7 @@ export const GoalFormModal: React.FC<GoalFormModalProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-2 pt-3 border-t border-[var(--border-soft)]">
+        <div className="flex items-center justify-between pt-3 border-t border-[var(--border-soft)]">
           {editingGoal ? (
             <button
               type="button"
@@ -244,7 +276,7 @@ export const GoalFormModal: React.FC<GoalFormModalProps> = ({
                 deleteGoal(editingGoal.id);
                 onClose();
               }}
-              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium text-[#B24E4E] hover:bg-[#F9EAEA] transition-colors"
+              className="inline-flex items-center gap-1.5 text-sm text-[#B24E4E] hover:underline"
             >
               <Trash2 size={14} /> Delete
             </button>

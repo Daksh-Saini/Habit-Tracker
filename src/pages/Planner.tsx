@@ -5,12 +5,15 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  MoreHorizontal,
+  Pencil,
   Plus,
   Star,
   Trash2,
 } from 'lucide-react';
+import { Modal } from '../components/common/Modal';
 import { useMeadowStore } from '../store/useMeadowStore';
-import type { TaskPriority } from '../types';
+import type { TaskItem, TaskPriority } from '../types';
 import { formatReadableDate, formatTimeDisplay, fromDateKey, timeToMinutes, toDateKey } from '../utils/date';
 
 const PRIORITY_BADGE: Record<TaskPriority, string> = {
@@ -25,11 +28,11 @@ export const PlannerPage: React.FC = () => {
   const reflections = useMeadowStore((s) => s.reflections);
   const settings = useMeadowStore((s) => s.settings);
   const addTask = useMeadowStore((s) => s.addTask);
+  const updateTask = useMeadowStore((s) => s.updateTask);
   const toggleTaskComplete = useMeadowStore((s) => s.toggleTaskComplete);
   const toggleTaskTopThree = useMeadowStore((s) => s.toggleTaskTopThree);
   const deleteTask = useMeadowStore((s) => s.deleteTask);
   const setReflection = useMeadowStore((s) => s.setReflection);
-  const clearReflection = useMeadowStore((s) => s.clearReflection);
 
   const [dateKey, setDateKey] = useState(toDateKey());
   const [filter, setFilter] = useState<'all' | 'pending' | 'completed'>('all');
@@ -37,6 +40,22 @@ export const PlannerPage: React.FC = () => {
   const [priority, setPriority] = useState<TaskPriority>('medium');
   const [startTime, setStartTime] = useState('');
   const [description, setDescription] = useState('');
+  const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
+  const [editingTask, setEditingTask] = useState<TaskItem | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editPriority, setEditPriority] = useState<TaskPriority>('medium');
+  const [editDueDate, setEditDueDate] = useState('');
+  const [editTime, setEditTime] = useState('');
+  const [editDesc, setEditDesc] = useState('');
+
+  const openEditTask = (t: TaskItem) => {
+    setEditingTask(t);
+    setEditTitle(t.title);
+    setEditPriority(t.priority);
+    setEditDueDate(t.dueDate);
+    setEditTime(t.startTime || '');
+    setEditDesc(t.description || '');
+  };
 
   const dayTasks = tasks.filter((t) => t.dueDate === dateKey);
   const filteredTasks = dayTasks.filter((t) => {
@@ -182,19 +201,6 @@ export const PlannerPage: React.FC = () => {
                     >
                       <Star size={14} className="fill-current" />
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => deleteTask(t.id)}
-                      title={`Delete ${t.title}`}
-                      aria-label={`Delete ${t.title}`}
-                      className={`p-1 rounded-full transition-colors ${
-                        i === 0 && !t.completed
-                          ? 'opacity-75 hover:opacity-100 hover:bg-white/15'
-                          : 'text-[var(--text-muted)] hover:text-[#B24E4E] hover:bg-[#F9EAEA]'
-                      }`}
-                    >
-                      <Trash2 size={13} />
-                    </button>
                   </div>
                 ))
               )}
@@ -272,7 +278,7 @@ export const PlannerPage: React.FC = () => {
                 filteredTasks.map((t) => (
                   <div
                     key={t.id}
-                    className="flex items-start gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card-alt)]/65 px-4 py-3"
+                    className="group relative flex items-start gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card-alt)]/65 px-4 py-3"
                   >
                     <button
                       type="button"
@@ -285,7 +291,11 @@ export const PlannerPage: React.FC = () => {
                     >
                       {t.completed && <Check size={12} strokeWidth={2.8} />}
                     </button>
-                    <div className="flex-1 min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => openEditTask(t)}
+                      className="flex-1 min-w-0 text-left"
+                    >
                       <div className="flex flex-wrap items-center gap-2">
                         <span className={`text-sm font-medium ${t.completed ? 'line-through text-[var(--text-muted)]' : ''}`}>
                           {t.title}
@@ -303,26 +313,53 @@ export const PlannerPage: React.FC = () => {
                       {t.description && (
                         <p className="text-xs text-[var(--text-secondary)] mt-0.5">{t.description}</p>
                       )}
-                    </div>
-                    <div className="flex items-center gap-1 shrink-0">
+                    </button>
+                    <div className="relative flex items-center gap-1 shrink-0">
                       <button
                         type="button"
                         onClick={() => toggleTaskTopThree(t.id)}
                         title={t.isTopThree ? 'Unpin from Top 3' : 'Pin to Top 3'}
                         className={`p-1.5 rounded-full hover:bg-black/5 ${
-                          t.isTopThree ? 'text-[#C88E38]' : 'text-[var(--text-muted)]'
+                          t.isTopThree ? 'text-[#C88E38]' : 'text-[var(--text-muted)] opacity-55 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity'
                         }`}
                       >
                         <Star size={14} className={t.isTopThree ? 'fill-current' : ''} />
                       </button>
                       <button
                         type="button"
-                        onClick={() => deleteTask(t.id)}
-                        aria-label={`Delete ${t.title}`}
-                        className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-[#B24E4E] hover:bg-black/5"
+                        onClick={() => setMenuOpenId((id) => (id === t.id ? null : t.id))}
+                        aria-label={`Options for ${t.title}`}
+                        className="p-1.5 rounded-full text-[var(--text-muted)] opacity-55 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 hover:bg-black/5 transition-all"
                       >
-                        <Trash2 size={14} />
+                        <MoreHorizontal size={15} />
                       </button>
+                      {menuOpenId === t.id && (
+                        <div
+                          className="absolute right-0 top-8 z-20 w-36 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] shadow-[var(--shadow-float)] py-1.5 text-xs font-medium"
+                          onMouseLeave={() => setMenuOpenId(null)}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMenuOpenId(null);
+                              openEditTask(t);
+                            }}
+                            className="w-full px-3 py-1.5 flex items-center gap-2 hover:bg-[var(--bg-card-muted)]"
+                          >
+                            <Pencil size={13} /> Edit task
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMenuOpenId(null);
+                              deleteTask(t.id);
+                            }}
+                            className="w-full px-3 py-1.5 flex items-center gap-2 text-[#B24E4E] hover:bg-[#F9EAEA]"
+                          >
+                            <Trash2 size={13} /> Delete
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
                 ))
@@ -362,18 +399,7 @@ export const PlannerPage: React.FC = () => {
           </section>
 
           <section className="meadow-card p-5 sm:p-6 space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="font-display text-[30px] leading-none">Daily reflection</h2>
-              {(refl.gratitude || refl.highlight || refl.notes) && (
-                <button
-                  type="button"
-                  onClick={() => clearReflection(dateKey)}
-                  className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-[var(--text-muted)] hover:text-[#B24E4E] hover:bg-[#F9EAEA] transition-colors"
-                >
-                  <Trash2 size={12} /> Clear
-                </button>
-              )}
-            </div>
+            <h2 className="font-display text-[30px] leading-none">Daily reflection</h2>
             <div>
               <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                 Grateful for today
@@ -413,6 +439,119 @@ export const PlannerPage: React.FC = () => {
           </section>
         </div>
       </div>
+
+      {/* Task Edit & Delete Modal */}
+      <Modal
+        open={!!editingTask}
+        onClose={() => setEditingTask(null)}
+        title="Edit task"
+      >
+        {editingTask && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!editTitle.trim()) return;
+              updateTask(editingTask.id, {
+                title: editTitle.trim(),
+                priority: editPriority,
+                dueDate: editDueDate || dateKey,
+                startTime: editTime || undefined,
+                description: editDesc.trim() || undefined,
+              });
+              setEditingTask(null);
+            }}
+            className="space-y-4"
+          >
+            <div>
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
+                Task title
+              </label>
+              <input
+                required
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+                className="w-full rounded-2xl border border-[var(--border-medium)] bg-[var(--bg-card-alt)] px-4 py-2.5 text-sm"
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
+                  Priority
+                </label>
+                <select
+                  value={editPriority}
+                  onChange={(e) => setEditPriority(e.target.value as TaskPriority)}
+                  className="w-full rounded-2xl border border-[var(--border-medium)] bg-[var(--bg-card-alt)] px-3 py-2.5 text-sm"
+                >
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
+                  Due date
+                </label>
+                <input
+                  type="date"
+                  value={editDueDate}
+                  onChange={(e) => setEditDueDate(e.target.value)}
+                  className="w-full rounded-2xl border border-[var(--border-medium)] bg-[var(--bg-card-alt)] px-3 py-2.5 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
+                  Start time
+                </label>
+                <input
+                  type="time"
+                  value={editTime}
+                  onChange={(e) => setEditTime(e.target.value)}
+                  className="w-full rounded-2xl border border-[var(--border-medium)] bg-[var(--bg-card-alt)] px-3 py-2.5 text-sm"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
+                Notes
+              </label>
+              <textarea
+                rows={2}
+                value={editDesc}
+                onChange={(e) => setEditDesc(e.target.value)}
+                className="w-full rounded-2xl border border-[var(--border-medium)] bg-[var(--bg-card-alt)] px-4 py-2.5 text-sm"
+              />
+            </div>
+            <div className="flex items-center justify-between pt-3 border-t border-[var(--border-soft)]">
+              <button
+                type="button"
+                onClick={() => {
+                  deleteTask(editingTask.id);
+                  setEditingTask(null);
+                }}
+                className="inline-flex items-center gap-1.5 text-sm text-[#B24E4E] hover:underline"
+              >
+                <Trash2 size={14} /> Delete
+              </button>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingTask(null)}
+                  className="rounded-full px-5 py-2 text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-card-muted)]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-full bg-[var(--accent-walnut)] hover:bg-[var(--accent-walnut-hover)] text-[#FCF9F4] px-6 py-2 text-sm font-medium"
+                >
+                  Save task
+                </button>
+              </div>
+            </div>
+          </form>
+        )}
+      </Modal>
     </div>
   );
 };

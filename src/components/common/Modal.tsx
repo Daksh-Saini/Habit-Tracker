@@ -44,13 +44,13 @@ export const Modal: React.FC<ModalProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label={title}
-            initial={{ opacity: 0, y: 18, scale: 0.97 }}
+            initial={{ opacity: 0, y: 10, scale: 0.985 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.98 }}
-            transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+            exit={{ opacity: 0, y: 8, scale: 0.985 }}
+            transition={{ duration: 0.15, ease: 'easeOut' }}
             className={`relative w-full ${widthClass} max-h-[88vh] flex flex-col rounded-[28px] border border-[var(--border-soft)] bg-[var(--bg-card)] shadow-[var(--shadow-float)] overflow-hidden`}
           >
-            <div className="flex items-start justify-between gap-4 px-6 pt-6 pb-4 border-b border-[var(--border-soft)]">
+            <div className="shrink-0 flex items-start justify-between gap-4 px-6 pt-5 pb-3.5 border-b border-[var(--border-soft)]">
               <div>
                 <h2 className="font-display text-3xl leading-none text-[var(--text-primary)]">
                   {title}
@@ -68,7 +68,7 @@ export const Modal: React.FC<ModalProps> = ({
                 <X size={18} />
               </button>
             </div>
-            <div className="overflow-y-auto px-6 py-5">{children}</div>
+            <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">{children}</div>
           </motion.div>
         </div>
       )}

@@ -197,22 +197,13 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
               />
               <div className="flex items-center justify-between px-2 text-[11px] text-[var(--text-muted)]">
                 <span>{CATEGORY_META[h.category].label}</span>
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setHistoryHabit(h)}
-                    className="inline-flex items-center gap-1 hover:text-[var(--text-primary)]"
-                  >
-                    <History size={11} /> History
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => deleteHabit(h.id)}
-                    className="inline-flex items-center gap-1 hover:text-[#B24E4E]"
-                  >
-                    <Trash2 size={11} /> Delete
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setHistoryHabit(h)}
+                  className="inline-flex items-center gap-1 hover:text-[var(--text-primary)]"
+                >
+                  <History size={11} /> History
+                </button>
               </div>
             </div>
           ))}
